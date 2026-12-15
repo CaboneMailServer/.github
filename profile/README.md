@@ -101,7 +101,7 @@ Features roadmap :
 - [ ] Mail statistics and Dmarc report dashboard 
 - [ ] Regulards Check/alarms : mx, dkim, spf, dmarc per domain.
 - [ ] Client autoconfiguration support for auto-discovery protocoles (mozilla autoconfig, microsoft autodiscover, apple mobileconfig)
-- [ ] API Graph [Libregraph](https://libregraph.github.io/) (JMAP seem to cover this aspect) ?! 
+- ~~[ ] API Graph [Libregraph](https://libregraph.github.io/)~~ (JMAP cover this aspect)
 
 Componants lists :
 - ~~[ ] Dovecot for IMAP and Sieve filter~~ (Integrated in Stalwart)
