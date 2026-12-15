@@ -7,6 +7,82 @@ But not reponds to my need... principaly to work in full container without adher
 
 <img width="740" height="422" alt="Carbone-Mail-Server-+-6" src="https://github.com/user-attachments/assets/eb4b2802-6a90-465a-b68b-e5c2c08e7c61" />
 
+
+```mermaid
+flowchart TB
+    subgraph External["External Zone (Internet)"]
+        Browser["Web Browser"]
+        MailClient["Mail Client<br/>(Thunderbird / Mobile)"]
+        ExtMX["External MX Servers"]
+    end
+
+    subgraph DMZ["DMZ / Public Entry Zone"]
+        RP["Reverse Proxy<br/>(HAProxy / Caddy / Traefik)<br/>TCP 80 / 443"]
+    end
+
+    subgraph Internal["Internal Network (Containers / Cluster)"]
+        Bulwark["Bulwark Webmail<br/>(JMAP Client)<br/>TCP 8080"]
+        Casdoor["Casdoor IdP<br/>(OIDC / OAuth2 / LDAP)<br/>HTTP 8000 | LDAP 389"]
+        Stalwart["Stalwart Mail Server<br/>JMAP 8080 | SMTP 25,465,587 | IMAPS 993"]
+    end
+
+    subgraph Storage["Persistence Zone"]
+        DB_Casdoor[("Casdoor DB<br/>(PostgreSQL)")]
+        DB_Stalwart[("Stalwart Storage<br/>(Index + S3/FS Blobs)")]
+    end
+
+    %% Web & JMAP Flows via Reverse Proxy
+    Browser -- "HTTPS (443)<br/>mail / auth / jmap" --> RP
+    RP -- "HTTP (8080)<br/>Webmail UI" --> Bulwark
+    RP -- "HTTP (8000)<br/>OIDC Login" --> Casdoor
+    RP -- "HTTPS/JMAP (8080)<br/>JMAP API & Admin" --> Stalwart
+
+    %% Direct Mail Flows (or via Proxy Protocol)
+    ExtMX <-- "SMTP (25)<br/>MTA-to-MTA + STARTTLS" --> Stalwart
+    MailClient -- "IMAPS (993) / SMTPS (465, 587)" --> Stalwart
+
+    %% Internal Authentication & API Flows
+    Bulwark -- "OIDC Code Exchange<br/>HTTP (8000)" --> Casdoor
+    Bulwark -- "JMAP Requests + Bearer JWT<br/>HTTP (8080)" --> Stalwart
+    Stalwart -- "JWKS / OIDC Validation (8000)<br/>or LDAP Bind (389)" --> Casdoor
+
+    %% Persistence
+    Casdoor --- DB_Casdoor
+    Stalwart --- DB_Stalwart
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as User
+    participant Web as Bulwark (Webmail)
+    participant IdP as Casdoor (IdP)
+    participant Mail as Stalwart Mail
+    participant MX as External MX Server
+
+    rect rgb(240, 248, 255)
+        Note over User, Mail: Flow 1: Webmail SSO Authentication (OIDC + JMAP)
+        User->>Web: Access https://mail.domain.tld
+        Web-->>User: 302 Redirect to Casdoor (/login/oauth/authorize)
+        User->>IdP: Authenticate (Login + MFA)
+        IdP-->>Web: Callback with Authorization Code
+        Web->>IdP: Exchange Code -> access_token (JWT) + id_token
+        Web->>Mail: JMAP Request (Authorization: Bearer <JWT>)
+        Mail->>IdP: Verify JWT signature (/.well-known/jwks)
+        IdP-->>Mail: Valid public key
+        Mail-->>Web: JMAP JSON Response (Email list)
+    end
+
+    rect rgb(245, 255, 245)
+        Note over User, MX: Flow 2: SMTP / IMAP Sending & Receiving
+        User->>Mail: Connect IMAPS (993) / SMTPS (465)
+        Mail->>IdP: Verify XOAUTH2 or LDAP Bind (389)
+        IdP-->>Mail: Authentication OK
+        User->>Mail: Send email (SMTP Submission)
+        Mail->>MX: Outbound SMTP delivery (Port 25 + DKIM/SPF)
+    end
+```
+
 Features roadmap :
 - [ ] All in container (container engine agnostique, all rootless, no special cap needed, no host dependence)
 - [ ] SSO Evrywhere : OpenIdc/xoauth2
@@ -28,13 +104,20 @@ Features roadmap :
 - [ ] libregraph
 
 Componants lists :
-- [ ] Dovecot for IMAP and Sieve filter
-- [ ] Postfix for SMTP
-- [ ] Keycloak for SSO
-- [ ] Mysql/Postgresql for SQL databases
+- ~~[ ] Dovecot for IMAP and Sieve filter~~
+- ~~[ ] Postfix for SMTP~~
+- [ ] rspamd for antispam ?! (stalwart contains antispam)
+- [ ] automx2 or email-autoconf for client autoconfiguration protocoles
+- [ ] [stalwart jmap/imap/pop3/manage sieve/smtp/Dkim/SPF and DMarc](https://stalw.art)
+
+- ~~[ ] Sogo for webmail, calendar, contact and active sync~~
+- [ ] [Bulkwart Mail](https://bulwarkmail.org) (webmail)
+
+- ~~[ ] Mysql/Postgresql for SQL databases~~  (stalwart use rockdb and file)
+
+- ~~[ ] Keycloak for SSO~~
+- [ ] [casdoor](https://casdoor.ai/)
+
 - [ ] reverse proxy : haproxy/envoy ou nginx
-- [ ] rspamd for antispam
 - [ ] clickhouse for statistic
 - [ ] grafana for dashboard
-- [ ] Sogo for webmail, calendar, contact and active sync
-- [ ] automx2 or email-autoconf for client autoconfiguration protocoles
