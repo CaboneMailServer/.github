@@ -84,40 +84,40 @@ sequenceDiagram
 ```
 
 Features roadmap :
-- [ ] All in container (container engine agnostique, all rootless, no special cap needed, no host dependence)
-- [ ] SSO Evrywhere : OpenIdc/xoauth2
+- [ ] All in container (container engine agnostic, all rootless, no special cap needed, no host dependence)
+- [ ] SSO Everywhere : OpenIdc/xoauth2
 - [ ] MFA where possible
-- [ ] All user stored in database (mysql or postgresql, i've not chosent for the moment) for dovecot/postfix/sogo/rspamd
-- [ ] IMAP
+- [ ] All user stored in database (rockdb and files and after maybe mysql or postgresql) for Stalwart
+- [ ] IMAP/JMAP
 - [ ] Webmail
 - [ ] Sieve filter
 - [ ] Active Sync for the mobile sync
 - [ ] MTA for all mail traffic and routing
 - [ ] Dkim, SPF and DMarc support
-- [ ] SSO with the IDP that support sql database user storage
+- [ ] SSO with the IDP 
 - [ ] fail2ban at reverse proxy level (haproxy/nginx/envoy i've not chosen for the moment, but not iptable that are outside of the container)
 - [ ] Admin Web tool to manage the user in the database (and protected with OpenIdc too)
 - [ ] Antispam support
 - [ ] Mail statistics and Dmarc report dashboard 
 - [ ] Regulards Check/alarms : mx, dkim, spf, dmarc per domain.
 - [ ] Client autoconfiguration support for auto-discovery protocoles (mozilla autoconfig, microsoft autodiscover, apple mobileconfig)
-- [ ] libregraph
+- [ ] [Libregraph](https://libregraph.github.io/)
 
 Componants lists :
-- ~~[ ] Dovecot for IMAP and Sieve filter~~
-- ~~[ ] Postfix for SMTP~~
-- [ ] rspamd for antispam ?! (stalwart contains antispam)
-- [ ] automx2 or email-autoconf for client autoconfiguration protocoles
-- [ ] [stalwart jmap/imap/pop3/manage sieve/smtp/Dkim/SPF and DMarc](https://stalw.art)
+- ~~[ ] Dovecot for IMAP and Sieve filter~~ (Integrated in Stalwart)
+- ~~[ ] Postfix for SMTP~~ (Integrated in Stalwart)
+- ~~[ ] rspamd for antispam~~ (Antispam are already integreted in stalwart, but in futur we can add rspamd with milter protocol)
+- ~~[ ] automx2 or email-autoconf for client autoconfiguration protocoles~~ (integreted in Stalwart)
+- [ ] [Stalwart jmap/imap/pop3/manage sieve/smtp/Dkim/SPF and DMarc](https://stalw.art)
 
-- ~~[ ] Sogo for webmail, calendar, contact and active sync~~
-- [ ] [Bulkwart Mail](https://bulwarkmail.org) (webmail)
+- ~~[ ] Sogo for webmail, calendar, contact and active sync~~ (Replaced by Bulkwart Mail)
+- [ ] [Bulkwart Mail](https://bulwarkmail.org) (Webmail)
 
-- ~~[ ] Mysql/Postgresql for SQL databases~~  (stalwart use rockdb and file)
+- ~~[ ] Mysql/Postgresql for SQL databases~~  (Stalwart use rockdb and file, and Bulkwart use JMAP with Stalwart)
 
-- ~~[ ] Keycloak for SSO~~
+- ~~[ ] Keycloak for SSO~~ (Replaced by casdoor)
 - [ ] [casdoor](https://casdoor.ai/)
 
 - [ ] reverse proxy : haproxy/envoy ou nginx
 - [ ] clickhouse for statistic
-- [ ] grafana for dashboard
+- [ ] grafana for dashboard + prometheus (to scrap Stalwart and Bulkwart Mail metrics)
