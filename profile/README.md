@@ -108,15 +108,15 @@ Componants lists :
 - ~~[ ] Postfix for SMTP~~ (Integrated in Stalwart)
 - ~~[ ] rspamd for antispam~~ (Antispam are already integreted in stalwart, but in futur we can add rspamd with milter protocol)
 - ~~[ ] automx2 or email-autoconf for client autoconfiguration protocoles~~ (integreted in Stalwart)
-- [ ] [Stalwart jmap/imap/pop3/manage sieve/smtp/Dkim/SPF and DMarc](https://stalw.art)
+- [ ] Mail Serveur jmap/imap/pop3/manage sieve/active sync/smtp/Dkim/SPF and DMarc : [Stalwart](https://stalw.art)
 
 - ~~[ ] Sogo for webmail, calendar, contact and active sync~~ (Replaced by Bulkwart Mail)
-- [ ] [Bulkwart Mail](https://bulwarkmail.org) (Webmail)
+- [ ] WebMail : [Bulkwart Mail](https://bulwarkmail.org)
 
 - ~~[ ] Mysql/Postgresql for SQL databases~~  (Stalwart use rockdb and file, and Bulkwart use JMAP with Stalwart)
 
 - ~~[ ] Keycloak for SSO~~ (Replaced by casdoor)
-- [ ] [casdoor](https://casdoor.ai/)
+- [ ] SSO IDP [Casdoor](https://casdoor.ai/)
 
 - [ ] reverse proxy : haproxy/envoy ou nginx
 - [ ] clickhouse for statistic
